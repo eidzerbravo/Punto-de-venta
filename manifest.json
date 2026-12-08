@@ -1,0 +1,10 @@
+{
+  "name": "Punto de Venta",
+  "short_name": "POS",
+  "description": "Punto de venta para administrar inventario y ventas.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d6efd",
+  "icons": []
+}

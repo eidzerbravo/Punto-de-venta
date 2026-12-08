@@ -1,0 +1,5 @@
+{
+  "name": "Point of Sale System",
+  "description": "A simple and functional Point of Sale (POS) system for managing inventory and sales.",
+  "requestFramePermissions": []
+}
