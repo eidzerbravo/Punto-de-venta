@@ -10,8 +10,515 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="/index.css">
 </head>
 <body>
-    <!-- Replaced below by index.js application markup is already in source attachment; this placeholder will be corrected with full contents -->
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top border-bottom mb-3">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="#">
+            <i class="bi bi-shop-window fs-4 me-2"></i>
+            <span class="fs-4">POS</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a href="#" class="nav-link px-2" data-section="dashboard">Dashboard</a></li>
+            <li class="nav-item"><a href="#" class="nav-link px-2" data-section="venta">Vender</a></li>
+            <li class="nav-item" id="nav-inventario"><a href="#" class="nav-link px-2" data-section="inventario">Inventario</a></li>
+            <li class="nav-item"><a href="#" class="nav-link px-2" data-section="caja">Caja</a></li>
+            <li class="nav-item"><a href="#" class="nav-link px-2" data-section="reportes">Reportes</a></li>
+            <li class="nav-item" id="nav-configuracion"><a href="#" class="nav-link px-2" data-section="configuracion">Configuración</a></li>
+          </ul>
+          <div class="d-flex align-items-center">
+            <button id="theme-toggle" class="btn btn-outline-secondary">
+                <i class="bi bi-moon-stars-fill"></i>
+            </button>
+            <button id="admin-access-btn" class="btn btn-outline-secondary ms-2" title="Acceso de administrador">
+                <i class="bi bi-lock-fill"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section">
+            <h2 class="pb-2 border-bottom mb-4">Dashboard</h2>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                <div class="col">
+                    <div class="card dashboard-card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title text-muted">Total de Ventas de Hoy</h5>
+                            <p class="card-text fs-2 fw-bold" id="dashboard-total-sales">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card dashboard-card h-100 shadow-sm" style="border-left-color: #28a745;">
+                        <div class="card-body">
+                            <h5 class="card-title text-muted">Ganancia Total de Hoy</h5>
+                            <p class="card-text fs-2 fw-bold" id="dashboard-total-profit">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+                 <div class="col">
+                    <div class="card dashboard-card h-100 shadow-sm" style="border-left-color: #fd7e14;">
+                        <div class="card-body">
+                            <h5 class="card-title text-muted">Cobro del Trabajador (Hoy)</h5>
+                            <div id="dashboard-worker-pay-container">
+                                <p class="card-text fs-2 fw-bold mb-0" id="dashboard-worker-pay">$0.00</p>
+                                <small class="text-muted" id="dashboard-worker-pay-detail">Calculando...</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card dashboard-card h-100 shadow-sm" style="border-left-color: #6f42c1;">
+                        <div class="card-body">
+                            <h5 class="card-title text-muted">Total Transferencias (Hoy)</h5>
+                            <p class="card-text fs-2 fw-bold" id="dashboard-total-transfers">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card dashboard-card h-100 shadow-sm" style="border-left-color: #17a2b8;">
+                        <div class="card-body">
+                            <h5 class="card-title text-muted">Transacciones de Hoy</h5>
+                            <p class="card-text fs-2 fw-bold" id="dashboard-transactions">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0">Ventas de los Últimos 7 Días</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="weekly-sales-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Venta Section -->
+        <section id="venta" class="content-section">
+             <div class="row">
+                <div class="col-lg-8">
+                    <h2 class="pb-2 border-bottom mb-4">Vender</h2>
+                     <div class="mb-3">
+                        <input type="text" id="sales-search-input" class="form-control" placeholder="Buscar producto por nombre...">
+                    </div>
+                    <div id="category-filters-sales" class="d-flex flex-wrap gap-2 mb-4"></div>
+                    <div id="product-grid-sales" class="row g-3"></div>
+                </div>
+                <div class="col-lg-4 d-none d-lg-block">
+                    <div class="card shadow-sm" id="desktop-cart">
+                        <div class="card-body">
+                            <h5 class="card-title">Carrito de Venta</h5>
+                            <div id="cart-items" class="mb-3">
+                                <p class="text-muted">El carrito está vacío.</p>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">Total a Pagar:</h6>
+                                <h5 class="mb-0 fw-bold" id="cart-total">$0.00</h5>
+                            </div>
+                            <div class="d-grid mt-3">
+                                <button id="finalize-sale-btn" class="btn btn-primary btn-lg">Finalizar Venta</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventario Section -->
+        <section id="inventario" class="content-section">
+            <div class="d-flex justify-content-between align-items-center pb-2 border-bottom mb-4 flex-wrap gap-2">
+                <h2>Inventario</h2>
+                <div>
+                     <input type="file" id="import-products-input" accept=".csv" style="display: none;">
+                    <button id="export-inventory-btn" class="btn btn-outline-success"><i class="bi bi-download me-2"></i>Exportar</button>
+                    <button id="import-products-btn" class="btn btn-outline-secondary"><i class="bi bi-upload me-2"></i>Importar</button>
+                    <button id="add-product-btn" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal"><i class="bi bi-plus-circle-fill me-2"></i>Añadir Producto</button>
+                </div>
+            </div>
+            <div class="mb-3">
+                <input type="text" id="inventory-search-input" class="form-control" placeholder="Buscar producto por nombre...">
+            </div>
+            <div id="product-grid-inventory" class="row g-3"></div>
+        </section>
+
+        <!-- Caja Section -->
+        <section id="caja" class="content-section">
+            <h2 class="pb-2 border-bottom mb-4">Gestión de Caja</h2>
+            <div id="cash-management-content">
+                <!-- Content will be rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Reportes Section -->
+        <section id="reportes" class="content-section">
+             <div class="d-flex justify-content-between align-items-center pb-2 border-bottom mb-4 flex-wrap gap-2">
+                <h2>Reportes</h2>
+                <button id="export-sales-btn" class="btn btn-success"><i class="bi bi-download me-2"></i>Exportar a CSV</button>
+            </div>
+            <div class="row g-3 align-items-end mb-4 bg-light p-3 rounded">
+                <div class="col-md-4">
+                    <label for="report-start-date" class="form-label">Fecha de Inicio</label>
+                    <input type="date" class="form-control" id="report-start-date">
+                </div>
+                <div class="col-md-4">
+                    <label for="report-end-date" class="form-label">Fecha de Fin</label>
+                    <input type="date" class="form-control" id="report-end-date">
+                </div>
+                <div class="col-md-2">
+                    <label for="report-payment-method" class="form-label">Método</label>
+                    <select id="report-payment-method" class="form-select">
+                        <option value="Todos">Todos</option>
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Transferencia">Transferencia</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button id="generate-report-btn" class="btn btn-primary">Generar</button>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">Ventas Totales por Día</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="sales-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">Ventas por Categoría</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="category-sales-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Productos Más Vendidos</h5>
+                </div>
+                <div class="card-body" id="top-selling-products">
+                    <p class="text-muted">Seleccione un rango de fechas y genere un reporte para ver los detalles.</p>
+                </div>
+            </div>
+
+             <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Detalle de Ventas</h5>
+                </div>
+                <div class="card-body" id="sales-list-details">
+                    <p class="text-muted">Seleccione un rango de fechas y genere un reporte para ver los detalles.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Configuración Section -->
+        <section id="configuracion" class="content-section">
+            <h2 class="pb-2 border-bottom mb-4">Configuración</h2>
+            <div class="row g-4 justify-content-center">
+                 <div class="col-lg-6">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Configuración de Pago al Trabajador</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="worker-pay-config-form">
+                                <div class="mb-3">
+                                    <label for="worker-percentage" class="form-label">Porcentaje de Comisión (%)</label>
+                                    <input type="number" id="worker-percentage" class="form-control" min="0" max="100" step="0.1" required>
+                                    <div class="form-text">El porcentaje de la ganancia que recibe el trabajador.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="worker-fixed-salary" class="form-label">Salario Fijo Diario (Mínimo)</label>
+                                    <input type="number" id="worker-fixed-salary" class="form-control" min="0" step="0.01" required>
+                                    <div class="form-text">El trabajador recibirá este monto si su comisión es menor. Si la comisión es mayor, recibirá la comisión.</div>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0">Cambiar PIN de Administrador</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="change-pin-form">
+                                <div class="mb-3">
+                                    <label for="current-pin" class="form-label">PIN Actual</label>
+                                    <input type="password" id="current-pin" class="form-control" inputmode="numeric" maxlength="4" required autocomplete="off">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="new-pin" class="form-label">Nuevo PIN (4 dígitos)</label>
+                                    <input type="password" id="new-pin" class="form-control" inputmode="numeric" maxlength="4" required autocomplete="off">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirm-new-pin" class="form-label">Confirmar Nuevo PIN</label>
+                                    <input type="password" id="confirm-new-pin" class="form-control" inputmode="numeric" maxlength="4" required autocomplete="off">
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0">Copia de Seguridad y Restauración</h5>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title">Crear Copia de Seguridad</h6>
+                            <p class="text-muted small">Guarda todos tus datos (productos, ventas, configuración) en un archivo. Haz esto regularmente.</p>
+                            <button id="backup-btn" class="btn btn-success mb-4"><i class="bi bi-download me-2"></i>Descargar Copia de Seguridad</button>
+                            
+                            <hr>
+
+                            <h6 class="card-title">Restaurar Copia de Seguridad</h6>
+                            <p class="text-muted small">Carga un archivo de respaldo. <strong class="text-danger">¡Atención! Esto borrará todos los datos actuales.</strong></p>
+                            <input type="file" id="restore-input" class="form-control" accept=".json">
+                            <div class="d-grid mt-2">
+                                <button id="restore-btn" class="btn btn-danger"><i class="bi bi-upload me-2"></i>Restaurar Datos</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Floating Cart Button for Mobile -->
+    <button id="floating-cart-btn" class="btn btn-primary btn-lg rounded-circle shadow d-lg-none">
+        <i class="bi bi-cart4"></i>
+        <span id="floating-cart-badge" class="badge bg-danger rounded-pill">0</span>
+    </button>
+
+    <!-- Product Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalLabel">Añadir/Editar Producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="product-form">
+                        <input type="hidden" id="product-id">
+                        <div class="mb-3">
+                            <label for="product-name" class="form-label">Nombre del Producto</label>
+                            <input type="text" class="form-control" id="product-name" required>
+                        </div>
+                         <div class="mb-3">
+                            <label for="product-category" class="form-label">Categoría</label>
+                            <div class="input-group">
+                                <select class="form-select" id="product-category"></select>
+                                <button class="btn btn-outline-secondary" type="button" id="add-category-btn">+</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                             <div class="col">
+                                <div class="mb-3">
+                                    <label for="precio-compra" class="form-label">Precio de Compra</label>
+                                    <input type="number" class="form-control" id="precio-compra" min="0" step="0.01" required>
+                                </div>
+                            </div>
+                            <div class="col">
+                               <div class="mb-3">
+                                    <label for="precio-venta" class="form-label">Precio de Venta</label>
+                                    <input type="number" class="form-control" id="precio-venta" min="0" step="0.01" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="product-quantity" class="form-label">Cantidad en Stock</label>
+                            <input type="number" class="form-control" id="product-quantity" min="0" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="submit" form="product-form" id="save-product-btn" class="btn btn-primary">Guardar Producto</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmationModalLabel">Confirmar Acción</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss-modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="confirmationModalBody">
+                    ¿Estás seguro de que quieres realizar esta acción?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirm-action-btn">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Payment Method Modal -->
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="paymentModalLabel">Seleccionar Método de Pago</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p>¿Cómo se realizó el pago de esta venta?</p>
+                    <div class="d-grid gap-3">
+                        <button type="button" class="btn btn-success btn-lg" id="pay-cash-btn">
+                            <i class="bi bi-cash-coin me-2"></i>Efectivo
+                        </button>
+                        <button type="button" class="btn btn-info btn-lg text-white" id="pay-transfer-btn">
+                            <i class="bi bi-credit-card me-2"></i>Transferencia
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="receiptModalLabel">Recibo de Venta</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="receipt-content">
+            <!-- Receipt details will be injected here -->
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            <button type="button" class="btn btn-primary" id="print-receipt-btn">Imprimir</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cash Management Modal -->
+    <div class="modal fade" id="cashModal" tabindex="-1" aria-labelledby="cashModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cashModalLabel">Gestión de Caja</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="cashModalBody">
+                    <!-- Dynamic content for open, add movement, close -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Cart Modal -->
+    <div class="modal fade" id="mobileCartModal" tabindex="-1" aria-labelledby="mobileCartModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="mobileCartModalLabel">Carrito de Venta</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="mobile-cart-body">
+             <!-- Cart content will be cloned here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin PIN Modal -->
+    <div class="modal fade" id="adminPinModal" tabindex="-1" aria-labelledby="adminPinModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="adminPinModalLabel">Acceso de Administrador</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="admin-pin-form">
+                        <div class="mb-3">
+                            <label for="admin-pin-input" class="form-label">Introduce tu PIN</label>
+                            <input type="password" inputmode="numeric" class="form-control text-center fs-4" id="admin-pin-input" maxlength="4" required autocomplete="off">
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Entrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock History Modal -->
+    <div class="modal fade" id="stockHistoryModal" tabindex="-1" aria-labelledby="stockHistoryModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="stockHistoryModalLabel">Historial de Movimientos</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="stock-history-content">
+            <!-- History details will be injected here -->
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dexie@4.0.7/dist/dexie.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="index.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js').then(registration => {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                }, err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+<script type="module" src="/index.tsx"></script>
 </body>
 </html>
