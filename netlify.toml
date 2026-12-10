@@ -1,0 +1,5 @@
+# Sitio estático: Netlify publica los archivos de la raíz tal cual,
+# sin compilar con Vite (index.js y mobile.js son scripts clásicos).
+[build]
+  command = ""
+  publish = "."
