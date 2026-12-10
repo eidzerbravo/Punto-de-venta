@@ -1,5 +1,5 @@
-# Sitio estático: Netlify publica los archivos de la raíz tal cual,
-# sin compilar con Vite (index.js y mobile.js son scripts clásicos).
+# Sitio estático (HTML + CSS + JS clásicos). No se compila con Vite:
+# el build solo copia los archivos a "dist", que es la carpeta publicada.
 [build]
-  command = ""
-  publish = "."
+  command = "rm -rf dist && mkdir dist && cp index.html index.css index.js mobile.js manifest.json service-worker.js dist/"
+  publish = "dist"
